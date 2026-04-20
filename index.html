@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>外卖到了！游戏看板</title>
+    <style>
+        :root {
+            --primary-color: #FFD200; /* 外卖经典黄 */
+            --bg-color: #F0F2F5;
+            --text-main: #222;
+            --text-sub: #666;
+            --danger: #FF4B2B;
+            --gray-out: #E0E0E0;
+        }
+
+        body {
+            font-family: "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Logo 区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-box {
+            background: var(--primary-color);
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            font-weight: 900;
+            color: #000;
+            box-shadow: 0 4px 15px rgba(255, 210, 0, 0.3);
+            position: relative;
+            margin: 0 auto 15px;
+        }
+
+        .logo-box::after {
+            content: "21";
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            font-size: 14px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            border: 2px solid white;
+        }
+
+        h1 { margin: 0; font-size: 24px; color: var(--text-main); }
+        .round-info { color: var(--text-sub); font-size: 16px; margin-top: 5px; }
+
+        /* 游戏看板网格 */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            width: 100%;
+            padding-bottom: 50px;
+        }
+
+        /* 外卖小票卡片样式 */
+        .card {
+            background: white;
+            padding: 0;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border-top: 6px solid var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            overflow: visible;
+        }
+
+        /* 模拟锯齿底部 */
+        .card::after {
+            content: "";
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            width: 100%;
+            height: 12px;
+            background-image: linear-gradient(135deg, white 33.33%, transparent 33.33%), 
+                              linear-gradient(225deg, white 33.33%, transparent 33.33%);
+            background-size: 12px 24px;
+            z-index: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+
+        .card-inner {
+            padding: 15px;
+            flex-grow: 1;
+        }
+
+        /* 卡片内部各行样式 */
+        .order-header {
+            border-bottom: 1px dashed #DDD;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .label {
+            font-size: 11px;
+            color: #AAA;
+            text-transform: uppercase;
+            display: block;
+            margin-top: 8px;
+        }
+
+        .main-trait {
+            font-size: 20px;
+            font-weight: 800;
+            color: #000;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .info-text {
+            font-size: 14px;
+            color: #444;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .memo-section {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #F5F5F5;
+            font-size: 13px;
+            color: var(--danger);
+            font-weight: 500;
+        }
+
+        /* 已送达状态覆盖层 */
+        .card.delivered {
+            filter: grayscale(1);
+            opacity: 0.6;
+            background-color: #FAFAFA;
+        }
+
+        .card.delivered::before {
+            content: "SUCCESS / 已送达";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            border: 4px double var(--danger);
+            color: var(--danger);
+            padding: 8px 15px;
+            font-size: 20px;
+            font-weight: 900;
+            z-index: 10;
+            background: rgba(255,255,255,0.8);
+            pointer-events: none;
+        }
+        /* 1. 视口锁定：防止手机端缩放 */
+        /* 在 <head> 中确保有这一行 */
+        /* <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"> */
+
+        /* 2. 移动端网格调整：手机上显示 2 列，避免太挤 */
+        @media(max-width: 600px){
+            .grid-container{
+                grid-template-columns: repeat(2, 1fr); /* 手机端每行 2 个卡片 */
+                gap: 12px;
+                padding: 10px;
+            }
+
+            .main-trait{
+                font-size: 16px;/*缩小字体防止溢出*/
+            }
+
+            .info-text,.memo-section{
+                font-size: 11px;/*适配小屏幕阅读*/
+            }
+
+            .logo-box{
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+        }
+
+        /*3。防止点击蓝色高亮*/
+        .card{
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo-box">送</div>
+        <h1>外卖到了！</h1>
+        <div class="round-info">当前阶段：第 1 / 4 轮 (抽取 21 份订单)</div>
+    </div>
+
+    <div class="grid-container" id="gameBoard">
+        </div>
+
+    <script>
+        // 这里可以填入你准备好的 21 人数据
+        const orderData = [
+            { id: "001", time: "11:30", trait: "特辣选手", content: "双倍辣椒的螺蛳粉", hobby: "边吃边看恐怖片", memo: "备注：加臭加辣，不要香菜！" },
+            { id: "002", time: "11:45", trait: "早八战神", content: "冰美式 + 全麦面包", hobby: "永远在赶地铁的路上", memo: "备注：急！要在开会前送到。" },
+            { id: "003", time: "12:10", trait: "生酮教练", content: "西蓝花炒鸡胸肉", hobby: "在工位偷偷举哑铃", memo: "备注：严格去油去盐。" },
+            { id: "004", time: "12:15", trait: "猫系少女", content: "草莓舒芙蕾", hobby: "手机相册全是猫", memo: "备注：餐具要粉色的。" },
+            { id: "005", time: "12:30", trait: "代码裁缝", content: "生椰拿铁 x 2", hobby: "CV 大法好", memo: "备注：不要打电话，放前台。" },
+            { id: "006", time: "12:40", trait: "凑单达人", content: "各种满减小食", hobby: "精通各大平台优惠券", memo: "备注：帮我确认下返现卡在不在。" },
+            { id: "007", time: "13:00", trait: "午睡专家", content: "热乎的皮蛋瘦肉粥", hobby: "雷打不动的1小时午休", memo: "备注：配送请轻声细语。" }
+        ];
+
+        // 如果数据不足 21 条，我们循环填充以展示布局效果
+        const fullOrders = [];
+        for(let i=0; i<21; i++) {
+            fullOrders.push(orderData[i % orderData.length]);
+        }
+
+        const board = document.getElementById('gameBoard');
+
+        fullOrders.forEach((order, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            // 唯一单号处理
+            const displayId = (index + 1).toString().padStart(3, '0');
+            
+            card.innerHTML = `
+                <div class="card-inner">
+                    <div class="order-header">
+                        <span>#ORDER-${displayId}</span>
+                        <span>${order.time}</span>
+                    </div>
+                    
+                    <span class="label">WHO IS THIS?</span>
+                    <span class="main-trait">${order.trait}</span>
+                    
+                    <span class="label">WHAT'S INSIDE?</span>
+                    <div class="info-text">${order.content}</div>
+                    
+                    <span class="label">DAILY HABIT</span>
+                    <div class="info-text">${order.hobby}</div>
+                    
+                    <div class="memo-section">
+                        ${order.memo}
+                    </div>
+                </div>
+            `;
+            
+            // 状态切换逻辑
+            card.onclick = function() {
+                this.classList.toggle('delivered');
+            };
+            
+            board.appendChild(card);
+        });
+    </script>
+</body>
+</html>
